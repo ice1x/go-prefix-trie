@@ -20,6 +20,31 @@ A high-performance, thread-safe prefix trie (prefix tree) implementation in Go f
 - **Unicode Support**: Full support for Unicode characters
 - **Zero Dependencies**: Uses only Go standard library
 
+## Why This Package?
+
+There are several trie implementations in Go. Here's how this one compares:
+
+| Feature | go-prefix-trie | [zyedidia/generic](https://github.com/zyedidia/generic) | [derekparker/trie](https://github.com/derekparker/trie) |
+|---------|----------------|------------------|------------------|
+| Thread-safe | ✅ Fine-grained locking | ❌ | ❌ |
+| Multiple values per key | ✅ | ❌ | ❌ |
+| Built-in sorting | ✅ Any field, asc/desc | ❌ | ❌ |
+| Unicode (rune-based) | ✅ | ❌ Byte-based | ✅ |
+| Metadata support | ✅ `map[string]string` | ❌ Single value | ❌ |
+| Generics | ❌ | ✅ | ❌ |
+| LongestPrefix | ❌ | ✅ | ✅ |
+
+**Use this package when you need:**
+- Concurrent access from multiple goroutines (web servers, APIs)
+- Autocomplete with rich metadata (scores, categories, timestamps)
+- Sorted results by any field
+- Multiple entries per key (e.g., same word with different meanings)
+
+**Consider alternatives if you need:**
+- Generics support (`Trie[V any]`) → use zyedidia/generic
+- Single-threaded performance without locking overhead
+- LongestPrefix matching
+
 ## Installation
 
 ```bash
