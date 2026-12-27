@@ -783,3 +783,36 @@ func TestCollectDataByChild_ConcurrentModification(t *testing.T) {
 		t.Errorf("After all inserts, expected 100 results, got %d", len(result))
 	}
 }
+
+func TestTrie_ConcurrentClear(t *testing.T) {
+	trie := NewTrie()
+	data := map[string]string{"value": "test"}
+
+	ops := []func(){
+		trie.Clear,
+		func() { _ = trie.Insert("key", data) },
+		func() { _, _ = trie.Search("key") },
+		func() { _ = trie.HasPrefix("k") },
+		func() { _ = trie.Update("key", data) },
+		func() { _ = trie.Delete("key") },
+		func() { _ = trie.GetByPrefixSortBy("k", "value", Ascending) },
+		func() { _ = trie.Count() },
+	}
+
+	var wg sync.WaitGroup
+	for _, op := range ops {
+		wg.Add(1)
+		go func(op func()) {
+			defer wg.Done()
+			for i := 0; i < 500; i++ {
+				op()
+			}
+		}(op)
+	}
+	wg.Wait()
+
+	trie.Clear()
+	if count := trie.Count(); count != 0 {
+		t.Errorf("After clear, expected count 0, got %d", count)
+	}
+}
