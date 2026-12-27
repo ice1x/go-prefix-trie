@@ -60,6 +60,13 @@ func NewTrie() *Trie {
 	}
 }
 
+// root returns the current root node, synchronized with Clear
+func (t *Trie) root() *Node {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.Root
+}
+
 // Insert adds a word with associated data to the trie
 // Returns an error if the word is empty or data is nil
 func (t *Trie) Insert(word string, data map[string]string) error {
@@ -70,7 +77,7 @@ func (t *Trie) Insert(word string, data map[string]string) error {
 		return ErrNilData
 	}
 
-	node := t.Root
+	node := t.root()
 	for _, char := range word {
 		node.mu.Lock()
 		if _, exists := node.Children[char]; !exists {
@@ -96,7 +103,7 @@ func (t *Trie) Search(word string) ([]map[string]string, error) {
 		return nil, ErrEmptyKey
 	}
 
-	node := t.Root
+	node := t.root()
 	for _, char := range word {
 		node.mu.RLock()
 		child, exists := node.Children[char]
@@ -126,7 +133,7 @@ func (t *Trie) HasPrefix(prefix string) bool {
 		return true // empty prefix matches everything
 	}
 
-	node := t.Root
+	node := t.root()
 	for _, char := range prefix {
 		node.mu.RLock()
 		child, exists := node.Children[char]
@@ -146,7 +153,7 @@ func (t *Trie) Delete(word string) error {
 		return ErrEmptyKey
 	}
 
-	node := t.Root
+	node := t.root()
 	for _, char := range word {
 		node.mu.RLock()
 		child, exists := node.Children[char]
@@ -179,7 +186,7 @@ func (t *Trie) Update(word string, data map[string]string) error {
 		return ErrNilData
 	}
 
-	node := t.Root
+	node := t.root()
 	for _, char := range word {
 		node.mu.RLock()
 		child, exists := node.Children[char]
@@ -204,7 +211,7 @@ func (t *Trie) Update(word string, data map[string]string) error {
 // GetByPrefix retrieves all data for words starting with the given prefix
 // Returns nil if no matches are found
 func (t *Trie) GetByPrefix(prefix string) []map[string]string {
-	node := t.Root
+	node := t.root()
 	for _, char := range prefix {
 		node.mu.RLock()
 		child, exists := node.Children[char]
@@ -299,7 +306,7 @@ func (t *Trie) collectDataRecursive(node *Node, result *[]map[string]string) {
 
 // Count returns the total number of data entries in the trie
 func (t *Trie) Count() int {
-	return t.countNode(t.Root)
+	return t.countNode(t.root())
 }
 
 // countNode recursively counts all data entries from a node and its descendants

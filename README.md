@@ -26,13 +26,13 @@ There are several trie implementations in Go. Here's how this one compares:
 
 | Feature | go-prefix-trie | [zyedidia/generic](https://github.com/zyedidia/generic) | [derekparker/trie](https://github.com/derekparker/trie) |
 |---------|----------------|------------------|------------------|
-| Thread-safe | ✅ Fine-grained locking | ❌ | ❌ |
+| Thread-safe | ✅ Fine-grained locking | ❌ | ⚠️ Writes only |
 | Multiple values per key | ✅ | ❌ | ❌ |
 | Built-in sorting | ✅ Any field, asc/desc | ❌ | ❌ |
 | Unicode (rune-based) | ✅ | ❌ Byte-based | ✅ |
-| Metadata support | ✅ `map[string]string` | ❌ Single value | ❌ |
+| Metadata support | ✅ `map[string]string` | ✅ Any type `V` | ✅ Any type (`interface{}`) |
 | Generics | ❌ | ✅ | ❌ |
-| LongestPrefix | ❌ | ✅ | ✅ |
+| LongestPrefix | ❌ | ✅ | ❌ |
 
 **Use this package when you need:**
 - Concurrent access from multiple goroutines (web servers, APIs)
@@ -43,7 +43,7 @@ There are several trie implementations in Go. Here's how this one compares:
 **Consider alternatives if you need:**
 - Generics support (`Trie[V any]`) → use zyedidia/generic
 - Single-threaded performance without locking overhead
-- LongestPrefix matching
+- LongestPrefix matching → use zyedidia/generic
 
 ## Installation
 

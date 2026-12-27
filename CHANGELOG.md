@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-27
+
+### Fixed
+
+- Data race between `Clear` and all other methods: `Clear` replaced the root node under a lock that the other methods did not take when reading it. Calling `Clear` concurrently with any other method is now safe.
+- README comparison table: corrected the thread safety, metadata and `LongestPrefix` entries for `derekparker/trie`, and the metadata entry for `zyedidia/generic`.
+
+### Added
+
+- `TestTrie_ConcurrentClear`, which runs `Clear` concurrently with the other operations.
+- "Why This Package?" section in the README.
+
+## [1.2.0] - 2026-09-19
+
+### Added
+
+- Runnable godoc examples for the public API.
+
 ## [1.1.0] - 2026-01-27
 
 ### Performance Improvements
